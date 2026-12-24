@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    USB 포터블 확장자별 분류 백업 프로그램
+    - net8.0-windows : Windows 전용 API(관리자 권한, 절전 방지 등) 사용
+    - 단일 exe / 폴더형(onedir) 배포 옵션은 build.ps1 에서 dotnet publish 인자로 지정
+  -->
+  <PropertyGroup>
+    <!-- WinExe: 더블클릭 시 콘솔 창 없이 WPF 화면만 표시 (CLI 모드는 Program 에서 콘솔 연결) -->
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>UsbBackup</AssemblyName>
+    <RootNamespace>UsbBackup</RootNamespace>
+
+    <!-- 관리자 권한(UAC) 요청 + 긴 경로 지원 매니페스트 -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <!-- 런타임 미설치 PC에서도 실행되도록 self-contained 기본 -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+
+    <!-- 한글 파일명/날짜 처리를 위해 ICU 기반 전역화 유지 -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+
+    <!-- Linux/macOS 에서도 Windows 대상 빌드 가능하도록 허용 -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+
+    <!-- 파일 버전 정보: 출처가 명확한 exe 일수록 백신 평판 검사에 유리 -->
+    <Version>2.1.0</Version>
+    <Product>UsbBackup</Product>
+    <Company>AKangler</Company>
+    <Description>업무용 PC 개인 데이터 확장자별 분류 백업 (USB 포터블)</Description>
+    <Copyright>Internal use only</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 실행 파일 옆에 두는 선택적 설정 파일 (없으면 코드 기본값 사용) -->
+    <None Update="backup.config.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+</Project>

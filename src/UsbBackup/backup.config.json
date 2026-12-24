@@ -1,0 +1,73 @@
+{
+  // 이 파일은 선택 사항입니다. 없으면 프로그램 기본값을 사용합니다.
+  // UsbBackup.exe 와 같은 폴더에 두면 자동으로 읽고, GUI [설정 저장] 시 덮어씁니다.
+  // ── 사원 / 백업 방식 / NAS (v1.4) ──
+  "EmployeeName": "",            // 처음 GUI 실행 때 물어보고 저장(v2.0: 입력 칸에 PC 이름이 미리 채워짐). 폴더명 토큰 {NAME}
+  "BackupMode": "Staging",       // Staging = USB 1차 백업 → 정리 → NAS 업로드 / Nas = NAS 로 직접 백업
+  "NasPath": "",                 // 예: "Z:\\회사백업" 또는 "\\\\192.168.0.10\\공유" (아이디·비밀번호는 저장하지 않음)
+  "NasSubFolder": "{NAME}\\{PC}",  // NAS 안 폴더: 사원이름\PC이름 (PC 2대 겹침 방지). NasPath를 Z: 만 주면 Z:\이름\PC 자동 생성
+  "AutoUploadAfterBackup": false,
+  "VerifyAfterUpload": true,
+  "NasMirrorDeletes": true,      // 정리·삭제한 파일은 NAS 에서도 삭제 (프로그램이 올린 파일만)
+  "RememberUserDeletes": true,   // 백업 폴더에서 지운 파일은 다시 백업하지 않음
+  "CopyRetries": 3,
+
+  // ── 기타 항목 (v1.5.0): 백업폴더\기타설정 에 저장 ──
+  // Bookmarks=브라우저 즐겨찾기(Chrome·Edge·Whale·Firefox, 비밀번호·쿠키·방문기록 제외), Favorites=Windows 즐겨찾기,
+  // StickyNotes=스티커 메모, Outlook=.pst/.ost, Programs=설치된 프로그램 목록,
+  // Certificates=공동·금융 인증서(기본 꺼짐, 켜도 NAS 에는 안 올림). 빈 배열 [] 이면 기타 항목 백업 안 함
+  "ExtraItems": ["Bookmarks", "Favorites", "StickyNotes", "Outlook", "Programs"],
+
+  // ── 실행 단계 (v1.6.0): 체크한 단계만 [실행]·예약 실행에서 순서대로 실행 ──
+  // Health=PC 상태 점검(v2.1.0), Backup=로컬 백업, Extras=기타 항목, DevEnv=개발자 환경, Scan=제외 파일 점검, Upload=NAS 업로드, Verify=검증
+  // NAS 에 올리지 않으려면 "Upload" 를 빼면 됩니다. 이 줄이 없으면(이전 설정) Backup·Extras(+자동 업로드 설정 시 Upload)
+  "RunSteps": ["Health", "Backup", "Extras"],
+  "VerifyStepHash": false,
+  // ── 개발자 환경 (v1.6.0): 기타설정\개발환경 에 저장. Ssh·DotEnv 는 비밀 항목(기본 꺼짐, USB 전용) ──
+  "DevItems": ["Winget", "VSCode", "Git", "PowerShell", "Terminal", "ToolLists", "EnvVars"],
+
+  // ── 설치 프로그램 폴더 제외 (v2.0.0) ──
+  // .dll·제거 프로그램(unins000.exe) 등이 있는 폴더와 C:\Autodesk·D:\SketchUp 같은 상용 프로그램 폴더는 백업하지 않음.
+  // 예전에 백업된 그런 파일은 다음 백업 때 _삭제보관함 으로 옮김(보관 기간 안에 되살릴 수 있음). false 면 예전 동작
+  "SkipProgramFolders": true,
+  // 드라이브 바로 아래 폴더 이름에 들어 있으면 제외할 글자 (비우지 말고 필요하면 추가)
+  "ProgramRootKeywords": ["Autodesk", "SketchUp", "Trimble", "Hnc", "Hancom", "Bentley", "Graphisoft", "SOLIDWORKS", "Rhino", "Steam", "Epic Games", "Riot Games", "XboxGames"],
+
+  // ── 지능형 백업 (v2.1.0) ──
+  // EmptyFiles=빈 파일, TinyImages=작은 그림(TinyImageBytes 미만), WebPageFolders=웹페이지 저장 폴더(이름_files),
+  // CacheFolders=썸네일·캐시 폴더, TempNames=잠금·임시 이름 파일. 빈 배열 [] 이면 끔
+  "SmartRules": ["EmptyFiles", "TinyImages", "WebPageFolders", "CacheFolders", "TempNames"],
+  "TinyImageBytes": 4096,
+  "DuplicateMode": "Report",     // 같은 내용 파일: Report=알려 주기만 / Skip=하나만 백업 / Off=확인 안 함
+  "ExcludedFolders": [],         // 통째로 뺄 원본 폴더 (사원 정리 학습 제안에서 고르면 자동 추가)
+  "SuggestExcludeAfter": 5,      // 같은 폴더에서 이만큼 정리(삭제)하면 그 폴더 제외를 제안
+  // ── PC 상태 점검 (v2.1.0): 실행 단계 "Health" 또는 [PC 점검] 버튼 ──
+  "HealthSpeedTestMb": 128,      // 속도 측정 임시 파일 크기(MB), 0 이면 측정 안 함 (예약 실행에서는 항상 건너뜀)
+  "HealthEventDays": 30,         // 이벤트 로그를 볼 기간(일)
+
+  "TargetVolumeLabel": "COMPANY_BACKUP",
+  // 저장 위치 = 백업드라이브\BackupFolderName\BackupSubFolder
+  //   BackupFolderName : 드라이브 루트 기준 폴더 (예: "PC_Backup", "백업\\영업팀", 비우면 루트)
+  //   BackupSubFolder  : 하위 폴더명. {PC}=컴퓨터 이름, {USER}=사용자 이름, 비우면 하위 폴더 없음
+  "BackupFolderName": "PC_Backup",
+  "BackupSubFolder": "{PC}",
+  "QuarantineDays": 30,
+  "UseHashOnMismatch": false,
+  "IncludeRemovableDrives": false,
+  "AddDefenderExclusion": true,
+  "FreeSpaceReserveMb": 512,
+
+  // 스캔할 드라이브 (비우면 모든 고정 디스크)  예: ["C", "D"]
+  "SourceDrives": [],
+  // 백업할 분류 (비우면 전체)  예: ["hangul", "excel", "영상"]
+  "EnabledCategories": [],
+  // 작업 스케줄러 예약: Weekdays(평일) / Daily / Weekly / Monthly
+  "ScheduleFrequency": "Weekdays",
+  "ScheduleWeekDay": "FRI",      // Weekly 일 때 요일
+  "ScheduleMonthDay": 1,         // Monthly 일 때 날짜(1~28)
+  "ScheduleTimes": ["12:10", "17:50"]
+
+  // 분류 규칙/제외 폴더를 바꾸려면 아래처럼 통째로 지정 (지정 시 기본값을 대체)
+  // ,"Categories": { "hangul": [".hwp", ".hwpx", ".hwt"], "excel": [".xlsx", ".xls"] }
+  // ,"ExcludedDirNames": [ "Windows", "Program Files", "AppData" ]
+}
